@@ -321,7 +321,65 @@ body.no-summary .summary{display:none}
   .sheet .sign{margin-top:16mm}
   .sheet .sign div{font-size:8.5pt;padding-top:2mm}
   .sheet .foot{margin-top:8mm;font-size:7.8pt;padding-top:2mm}
+  /* علامة النسخة التجريبية على الورق */
+  .trialbar{display:none !important}
+  .sheet{position:relative !important}
+  .sheet .sh-wm{display:flex !important}
+  .sheet .sh-wm span{color:#c0392b !important;opacity:.34 !important;border-color:#c0392b !important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sheet .sh-trial{color:#a8231b !important;background:#fdecea !important;border-color:#e9b4ae !important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ===== النسخة التجريبية والترخيص ===== */
+.trialbar{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:7px 14px;font-size:12.5px;font-weight:700;
+  background:rgba(226,104,95,.13);color:#f0a49e;
+  border-bottom:1px solid rgba(226,104,95,.32);
+}
+.trialbar b{color:#ffc9c4;font-weight:800}
+.trialbar.ok{background:rgba(78,192,139,.15);color:#8fe0bb;border-bottom-color:rgba(78,192,139,.32)}
+.trialbar.ok b{color:#b6f0d3}
+.sheet{position:relative}
+.sheet .sh-trial{
+  display:inline-block;margin-top:4px;font-size:10px;font-weight:800;
+  color:#a8231b;background:#fdecea;border:1px solid #e9b4ae;border-radius:5px;padding:1px 7px;
+}
+.sheet .sh-wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;z-index:3;overflow:hidden}
+.sheet .sh-wm span{
+  font-size:30px;font-weight:800;letter-spacing:4px;white-space:nowrap;
+  color:#c0392b;opacity:.34;border:4px solid #c0392b;border-radius:14px;
+  padding:8px 22px;transform:rotate(-22deg);
+}
+.lock{position:fixed;inset:0;z-index:150;display:none;overflow:auto;padding:22px 16px;
+  background:radial-gradient(700px 340px at 50% -6%,rgba(226,104,95,.14),transparent 70%),var(--bg)}
+.lock.open{display:block}
+body.locked .app{display:none !important}
+.lockbox{max-width:420px;margin:5vh auto 40px;background:var(--surface);border:1px solid var(--line2);
+  border-radius:20px;padding:22px 18px;text-align:center;box-shadow:var(--shadow)}
+.lockicon{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:rgba(226,104,95,.14);
+  border:1px solid rgba(226,104,95,.35);display:flex;align-items:center;justify-content:center}
+.lockicon svg{width:26px;height:26px;stroke:#f0a49e;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lockbox h2{margin:0 0 9px;font-size:19px}
+.lockbox p{margin:0 0 13px;font-size:13.5px;color:#c2d0d9;line-height:1.75}
+.devcode{background:var(--surface2);border:1px dashed var(--line2);border-radius:12px;padding:11px;
+  margin:0 0 8px;font-size:12px;color:var(--muted)}
+.devcode b{display:block;margin-top:6px;font-size:22px;letter-spacing:4px;color:var(--accent2);
+  font-weight:800;direction:ltr;font-variant-numeric:tabular-nums}
+.lockhint{font-size:11.5px;color:var(--dim);margin:0 0 16px !important;line-height:1.65 !important}
+.lockbox label{display:block;text-align:right;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.lockbox input{width:100%;text-align:center;letter-spacing:2px;font-size:18px;font-weight:700;
+  background:var(--surface2);border:1px solid var(--line2);border-radius:12px;padding:13px;
+  direction:ltr;text-transform:uppercase}
+.lockbox input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,168,60,.13)}
+.lockbox .go{width:100%;margin-top:12px;background:var(--accent);color:var(--ink);font-weight:800;
+  border-radius:12px;padding:14px;font-size:15px}
+.lockbox .go:active{transform:translateY(1px)}
+.licmsg{min-height:18px;margin-top:10px;font-size:12.5px;font-weight:700}
+.licmsg.bad{color:#f0a49e}
+.licmsg.good{color:#8fe0bb}
 
 </style>
 </head>
@@ -341,6 +399,11 @@ body.no-summary .summary{display:none}
     </div>
     <button class="iconbtn" id="btnHelp" aria-label="طريقة الحساب">؟</button>
   </header>
+
+  <div class="trialbar" id="trialBar" style="display:none">
+    <span id="trialLabel">نسخة تجريبية — فاضل</span>
+    <b id="trialLeft">٧ أيام</b>
+  </div>
 
   <main>
     <!-- ===== عرض سعر ===== -->
@@ -570,6 +633,21 @@ body.no-summary .summary{display:none}
       وكل رقم فيهم تقدر تغيّره من شاشة «أسعاري» لأنه بيختلف من ورشة لورشة.
     </p>
     <button class="close" id="btnCloseHelp">تمام</button>
+  </div>
+</div>
+
+<div class="lock" id="lockScreen">
+  <div class="lockbox">
+    <div class="lockicon"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg></div>
+    <h2>انتهت الفترة التجريبية</h2>
+    <p>البرنامج اشتغل ٧ أيام تجربة وخلصوا. عشان تكمّل وتطلّع عروض أسعار تاني، محتاج كود التفعيل.</p>
+    <div class="devcode">كود الجهاز<b id="devCode">----</b></div>
+    <p class="lockhint">ابعت الكود اللي فوق للبائع وهو هيبعتلك كود التفعيل. أسعارك والعروض المحفوظة عندك مش هتتمسح.</p>
+    <label for="licInput">كود التفعيل</label>
+    <input id="licInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
+      spellcheck="false" placeholder="XXXX-XXXX-XXXX">
+    <button class="go" id="btnActivate">تفعيل البرنامج</button>
+    <div class="licmsg" id="licMsg"></div>
   </div>
 </div>
 
@@ -897,6 +975,7 @@ body.no-summary .summary{display:none}
   var SCREENS = { quote: 'sc-quote', prices: 'sc-prices', saved: 'sc-saved', preview: 'sc-preview' };
 
   function go(name) {
+    if (licIsLocked()) { licShowLock(); return; }
     Object.keys(SCREENS).forEach(function (k) {
       document.getElementById(SCREENS[k]).classList.toggle('active', k === name);
     });
@@ -931,6 +1010,7 @@ body.no-summary .summary{display:none}
   function renderSheet() {
     var q = S.quote, s = S.settings, r = calc();
     var ws = s.ws || {};
+    var trial = !licIsActive();
     var title = jobTitle();
     var sub = [];
     if (layerLine()) sub.push(layerLine());
@@ -944,8 +1024,10 @@ body.no-summary .summary{display:none}
       : '<div class="sh-meta"><div><div class="lbl">الموضوع</div><div class="val">' + esc(title) + '</div></div></div>';
 
     var html =
+      (trial ? '<div class="sh-wm" aria-hidden="true"><span>نسخة تجريبية</span></div>' : '') +
       '<div class="sh-top">' +
       '<div class="sh-ws">' + (ws.name ? esc(ws.name) : 'عرض سعر') +
+      (trial ? '<span class="sh-trial">نسخة تجريبية — غير مرخصة</span>' : '') +
       ((ws.phone || ws.addr) ? '<small>' + [ws.phone, ws.addr].filter(Boolean).map(esc).join(' — ') + '</small>' : '') +
       '</div>' +
       '<div class="sh-doc"><h3>عرض سعر</h3><div>رقم: <bdi>' + quoteNumber() + '</bdi></div><div>التاريخ: <bdi>' + arDate(new Date()) + '</bdi></div></div>' +
@@ -966,7 +1048,8 @@ body.no-summary .summary{display:none}
       '</table></div>' +
       (q.notes && q.notes.trim() ? '<div class="terms"><h4>ملاحظات</h4><div>' + esc(q.notes.trim()) + '</div></div>' : '') +
       '<div class="sign"><div>توقيع البائع</div><div>توقيع العميل</div></div>' +
-      '<div class="foot">الأسعار بالجنيه المصري' + (ws.name ? ' — ' + esc(ws.name) : '') + '</div>';
+      '<div class="foot">الأسعار بالجنيه المصري' + (ws.name ? ' — ' + esc(ws.name) : '') +
+      (trial ? ' · نسخة تجريبية غير مرخصة للاستعراض' : '') + '</div>';
 
     $('#sheet').innerHTML = html;
   }
@@ -1044,8 +1127,234 @@ body.no-summary .summary{display:none}
     $('#gelcoatField').style.display = S.quote.gelcoat ? '' : 'none';
   }
 
+  /* ================= التجربة والترخيص ================= */
+  var LIC_KEY = 'fgq.lic';
+  var TRIAL_DAYS = 7;
+  var TRIAL_MS = TRIAL_DAYS * 24 * 60 * 60 * 1000;
+
+/* ---- بداية نواة الترخيص ---- */
+var LIC_SECRET = 'fgq-2026-nakhla-7c41b9e2d5a8f3064b1e9d72ac58f013';
+
+var B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+var K256 = [
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+];
+function rr(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+function utf8Bytes(s) {
+  var out = [], i, c, c2, cp;
+  for (i = 0; i < s.length; i++) {
+    c = s.charCodeAt(i);
+    if (c < 0x80) out.push(c);
+    else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+    else if (c >= 0xd800 && c < 0xdc00) {
+      c2 = s.charCodeAt(++i);
+      cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+      out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+    } else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+  }
+  return out;
+}
+
+function sha256(src) {
+  var b = utf8Bytes(src), l = b.length, i, t;
+  b.push(0x80);
+  while (b.length % 64 !== 56) b.push(0);
+  var bits = l * 8;
+  var hi = Math.floor(bits / 4294967296), lo = bits >>> 0;
+  b.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255,
+         (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+
+  var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  var W = new Array(64);
+  for (i = 0; i < b.length; i += 64) {
+    for (t = 0; t < 16; t++) {
+      W[t] = (b[i + t * 4] << 24) | (b[i + t * 4 + 1] << 16) | (b[i + t * 4 + 2] << 8) | b[i + t * 4 + 3];
+    }
+    for (t = 16; t < 64; t++) {
+      var s0 = rr(W[t - 15], 7) ^ rr(W[t - 15], 18) ^ (W[t - 15] >>> 3);
+      var s1 = rr(W[t - 2], 17) ^ rr(W[t - 2], 19) ^ (W[t - 2] >>> 10);
+      W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+    }
+    var a = H[0], bb = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (t = 0; t < 64; t++) {
+      var S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+      var ch = (e & f) ^ (~e & g);
+      var t1 = (h + S1 + ch + K256[t] + W[t]) | 0;
+      var S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+      var mj = (a & bb) ^ (a & c) ^ (bb & c);
+      var t2 = (S0 + mj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + bb) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+  }
+  var out = '';
+  for (i = 0; i < 8; i++) {
+    out += ('0000000' + ((H[i] >>> 0).toString(16))).slice(-8);
+  }
+  return out;
+}
+
+function b32(hex, n) {
+  var out = '', bits = 0, val = 0, i, byte;
+  for (i = 0; i < hex.length && out.length < n; i += 2) {
+    byte = parseInt(hex.substr(i, 2), 16);
+    val = (val << 8) | byte; bits += 8;
+    while (bits >= 5 && out.length < n) { out += B32[(val >>> (bits - 5)) & 31]; bits -= 5; }
+  }
+  return out;
+}
+
+function normCode(v) {
+  return String(v == null ? '' : v).toUpperCase().replace(/[^0-9A-Z]/g, '')
+    .replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
+}
+function group4(s) { return String(s).replace(/(.{4})(?=.)/g, '$1-'); }
+
+function devCodeOf(devId) { return b32(sha256('FGQ-DEV|' + devId), 8); }
+function licCodeOf(devCode) { return b32(sha256('FGQ-LIC|' + normCode(devCode) + '|' + LIC_SECRET), 12); }
+/* ---- نهاية نواة الترخيص ---- */
+
+  var LIC = { dev: '', start: 0, seen: 0, code: '', at: 0 };
+
+  function licSave() { try { localStorage.setItem(LIC_KEY, JSON.stringify(LIC)); } catch (e) { } }
+
+  function licRandomHex(n) {
+    var a = new Uint8Array(n), i, out = '';
+    if (window.crypto && window.crypto.getRandomValues) { window.crypto.getRandomValues(a); }
+    else { for (i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256); }
+    for (i = 0; i < n; i++) out += ('0' + a[i].toString(16)).slice(-2);
+    return out;
+  }
+
+  function licLoad() {
+    try {
+      var raw = localStorage.getItem(LIC_KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          LIC.dev = String(p.dev || '');
+          LIC.start = +p.start || 0;
+          LIC.seen = +p.seen || 0;
+          LIC.code = String(p.code || '');
+          LIC.at = +p.at || 0;
+        }
+      }
+    } catch (e) { }
+    var now = Date.now();
+    if (!/^[0-9a-f]{32}$/.test(LIC.dev)) LIC.dev = licRandomHex(16);
+    if (!LIC.start || !isFinite(LIC.start) || LIC.start <= 0) LIC.start = now;
+    if (LIC.start > now + 3600000) LIC.start = now;
+    if (!LIC.seen || LIC.seen < LIC.start) LIC.seen = LIC.start;
+    if (now > LIC.seen) LIC.seen = now;
+    licSave();
+  }
+
+  function licNow() { return Math.max(Date.now(), LIC.seen || 0); }
+  function licDevCode() { return devCodeOf(LIC.dev); }
+  function licExpected() { return licCodeOf(licDevCode()); }
+  function licIsActive() { return !!LIC.code && normCode(LIC.code) === licExpected(); }
+  function licLeftMs() { return (LIC.start + TRIAL_MS) - licNow(); }
+  function licIsLocked() { return !licIsActive() && licLeftMs() <= 0; }
+  function licDaysLeft() { return Math.max(0, Math.ceil(licLeftMs() / 86400000)); }
+
+  function arNum(n) {
+    return String(n).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+c); });
+  }
+
+  function licLeftText() {
+    var d = licDaysLeft();
+    if (d <= 0) return 'خلصت';
+    if (d === 1) return 'يوم واحد';
+    if (d === 2) return 'يومين';
+    if (d <= 10) return arNum(d) + ' أيام';
+    return arNum(d) + ' يوم';
+  }
+
+  function licShowLock() {
+    document.body.classList.add('locked');
+    var el = $('#lockScreen');
+    if (el) el.classList.add('open');
+    var d = $('#devCode');
+    if (d) d.textContent = group4(licDevCode());
+    window.scrollTo(0, 0);
+  }
+
+  function licHideLock() {
+    document.body.classList.remove('locked');
+    var el = $('#lockScreen');
+    if (el) el.classList.remove('open');
+  }
+
+  function licBar(flash) {
+    var bar = $('#trialBar'), left = $('#trialLeft'), lab = $('#trialLabel');
+    if (!bar) return;
+    if (licIsActive()) {
+      bar.className = 'trialbar ok';
+      if (lab) lab.textContent = '';
+      if (left) left.textContent = 'البرنامج مفعّل ✓';
+      bar.style.display = flash ? 'flex' : 'none';
+      if (flash) setTimeout(function () { bar.style.display = 'none'; }, 6000);
+      return;
+    }
+    bar.className = 'trialbar';
+    if (lab) lab.textContent = 'نسخة تجريبية — فاضل';
+    if (left) left.textContent = licLeftText();
+    bar.style.display = 'flex';
+  }
+
+  function licActivate() {
+    var inp = $('#licInput'), msg = $('#licMsg');
+    var v = normCode(inp ? inp.value : '');
+    if (!msg) return;
+    if (v.length < 8) { msg.className = 'licmsg bad'; msg.textContent = 'اكتب كود التفعيل كامل.'; return; }
+    if (v === licExpected()) {
+      LIC.code = v; LIC.at = Date.now(); licSave();
+      msg.className = 'licmsg good';
+      msg.textContent = 'تم التفعيل ✓ البرنامج مفتوح على الجهاز ده للأبد.';
+      setTimeout(function () {
+        licHideLock();
+        if (inp) inp.value = '';
+        msg.textContent = '';
+        paint();
+        licBar(true);
+      }, 900);
+    } else {
+      msg.className = 'licmsg bad';
+      msg.textContent = 'الكود غلط. راجع الكود واكتبه تاني، أو ابعت كود الجهاز للبائع.';
+    }
+  }
+
+  function licBoot() {
+    licLoad();
+    var act = $('#btnActivate');
+    if (act) act.addEventListener('click', licActivate);
+    var inp = $('#licInput');
+    if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') licActivate(); });
+    if (licIsLocked()) licShowLock(); else licBar(false);
+    setInterval(function () {
+      if (Date.now() > LIC.seen) { LIC.seen = Date.now(); licSave(); }
+      if (licIsLocked()) { if (!document.body.classList.contains('locked')) licShowLock(); }
+      else if (!licIsActive()) licBar(false);
+    }, 60000);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      if (Date.now() > LIC.seen) { LIC.seen = Date.now(); licSave(); }
+      if (licIsLocked()) licShowLock();
+    });
+  }
+
   /* ================= التشغيل ================= */
   function init() {
+    licBoot();
     bindFields();
     renderLayers();
     setShape(S.quote.shape || 'flat');
@@ -1064,8 +1373,14 @@ body.no-summary .summary{display:none}
       b.addEventListener('click', function () { go(b.dataset.goto); });
     });
     $('#btnPreview').addEventListener('click', function () { go('preview'); });
-    $('#btnPrint').addEventListener('click', function () { window.print(); });
-    $('#btnSaveQuote').addEventListener('click', saveQuote);
+    $('#btnPrint').addEventListener('click', function () {
+      if (licIsLocked()) { licShowLock(); return; }
+      window.print();
+    });
+    $('#btnSaveQuote').addEventListener('click', function () {
+      if (licIsLocked()) { licShowLock(); return; }
+      saveQuote();
+    });
     $('#btnHelp').addEventListener('click', function () { $('#helpModal').classList.add('open'); });
     $('#btnCloseHelp').addEventListener('click', function () { $('#helpModal').classList.remove('open'); });
     $('#helpModal').addEventListener('click', function (e) {
