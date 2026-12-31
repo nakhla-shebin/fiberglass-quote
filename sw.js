@@ -1,5 +1,5 @@
 /* عامل الخدمة — يخلي البرنامج يفتح من غير نت بعد أول تحميل */
-const CACHE = 'fgq-04911d7031';
+const CACHE = 'fgq-98a0990c25';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {
